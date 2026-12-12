@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Data, volumes, models, generated corpus
+/data/
+/corpus/generated/
+*.parquet
+*.duckdb
+*.onnx
+*.safetensors
+*.gguf
+/models/
+.cache/
+
+# Eval artefacts (reports are committed only when explicitly copied to docs/eval/)
+eval/runs/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
