@@ -11,7 +11,7 @@ ARG VITE_DEMO_PASSWORD=""
 ENV VITE_DEMO_PASSWORD=${VITE_DEMO_PASSWORD}
 RUN npm run build
 
-FROM nginx:1.30.9-alpine
+FROM nginx:1.31.0-alpine
 COPY nginx.conf security-headers.conf /etc/nginx/
 COPY --from=build /app/dist /usr/share/nginx/html
 # The config keeps the pid file and all temp paths under /tmp, so nginx runs as the
