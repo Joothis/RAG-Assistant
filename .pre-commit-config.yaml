@@ -1,0 +1,32 @@
+# Install once: uvx pre-commit install  (runs on every commit; CI runs the same checks)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-merge-conflict
+      - id: detect-private-key
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      # backend/ picks up backend/pyproject.toml itself; corpus/ and scripts/ borrow it.
+      - id: ruff-check
+        files: ^backend/
+      - id: ruff-format
+        files: ^backend/
+      - id: ruff-check
+        alias: ruff-check-tools
+        args: [--config, backend/pyproject.toml]
+        files: ^(corpus|scripts)/
+      - id: ruff-format
+        alias: ruff-format-tools
+        args: [--config, backend/pyproject.toml]
+        files: ^(corpus|scripts)/
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

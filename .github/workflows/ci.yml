@@ -58,16 +58,42 @@ jobs:
       - name: Wait for Qdrant
         run: |
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:6333/readyz && exit 0; sleep 2; done; exit 1
-      - name: Unit and integration tests
-        run: uv run pytest -m "not security"
-      - name: Security suite (RBAC, auth, admin)
+      - name: Unit and integration tests (with coverage)
+        run: >-
+          uv run --with pytest-cov==7.1.0 pytest -m "not security"
+          --cov=rag --cov-report=term --cov-report=xml
+      - name: RBAC leakage + security suite
         run: uv run pytest -m security
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-xml
+          path: backend/coverage.xml
+          if-no-files-found: ignore
+      - name: Audit Python dependencies (pip-audit)
+        run: |
+          # Runtime dependencies only (the image). Eval-only diskcache (via ragas) has PYSEC-2026-2447
+          # with no fixed release; it only reads a local cache dir. See SECURITY.md.
+          uv export --frozen --no-default-groups --no-hashes --no-emit-project -o /tmp/requirements.txt
+          uvx pip-audit==2.10.1 -r /tmp/requirements.txt --disable-pip --no-deps
       - name: Corpus generator is deterministic
         working-directory: .
         run: |
           uv run --project backend python corpus/generate.py --out /tmp/c1
           uv run --project backend python corpus/generate.py --out /tmp/c2
           diff -r /tmp/c1 /tmp/c2
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   docker-build:
     runs-on: ubuntu-latest
