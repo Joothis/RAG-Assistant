@@ -90,6 +90,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Handle unavailable push baseline
+        if: github.event_name == 'push'
+        run: |
+          first_commit=$(jq -r '.commits[0].id' "$GITHUB_EVENT_PATH")
+          if ! git cat-file -e "${first_commit}^" 2>/dev/null; then
+            echo "BASE_REF=${GITHUB_SHA}" >> "$GITHUB_ENV"
+          fi
       - name: gitleaks
         uses: gitleaks/gitleaks-action@v3
         env:
