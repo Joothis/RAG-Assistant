@@ -1,6 +1,6 @@
 # Build the static app with Node, serve it with unprivileged nginx (also proxies /api to the API).
 
-FROM node:24.24.0-alpine AS build
+FROM node:26.15.0-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
