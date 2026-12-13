@@ -7,7 +7,8 @@ from collections.abc import Awaitable, Callable
 import structlog
 from fastapi import FastAPI, Request, Response
 
-from rag.api.routes import admin, auth, health
+from rag.api.routes import admin, admin_documents, auth, health
+from rag.api.routes import content as content_routes
 from rag.config import get_settings
 from rag.log import configure_logging, get_logger
 
@@ -45,4 +46,6 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(admin.router)
+    app.include_router(admin_documents.router)
+    app.include_router(content_routes.router)
     return app
