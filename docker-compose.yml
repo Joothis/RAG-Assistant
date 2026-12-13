@@ -40,6 +40,9 @@ services:
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_JSON: ${LOG_JSON:-true}
+    volumes:
+      - appdata:/data
+      - ./corpus/generated:/corpus:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -53,6 +56,30 @@ services:
       timeout: 3s
       retries: 20
 
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Optional: prefill the login password in the local demo UI (ends up in public JS).
+        VITE_DEMO_PASSWORD: ${WEB_DEMO_PASSWORD:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   pgdata:
   qdrantdata:
+  appdata:

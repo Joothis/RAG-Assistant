@@ -20,7 +20,7 @@ _dotenv = dotenv_values(BACKEND_DIR.parent / ".env")
 _test_db_url = (
     os.environ.get("TEST_DATABASE_URL")
     or _dotenv.get("TEST_DATABASE_URL")
-    or "postgresql+psycopg://rag:rag@localhost:5432/rag_test"
+    or "postgresql+psycopg://rag:rag@127.0.0.1:5432/rag_test"
 )
 
 # Must be set before rag.config is imported anywhere. Env vars override the .env file.
@@ -29,6 +29,12 @@ os.environ["DEMO_USER_PASSWORD"] = TEST_PASSWORD
 os.environ["LOG_JSON"] = "false"
 os.environ["LOG_LEVEL"] = "WARNING"
 os.environ["DATABASE_URL"] = _test_db_url
+os.environ.setdefault("QDRANT_URL", str(_dotenv.get("QDRANT_URL") or "http://127.0.0.1:6333"))
+# Parallel test runs can isolate themselves with their own TEST_DATABASE_URL and
+# TEST_QDRANT_COLLECTION.
+os.environ["QDRANT_COLLECTION"] = os.environ.get("TEST_QDRANT_COLLECTION", "test_chunks")
+os.environ["EMBEDDING_PROVIDER"] = "fake"
+os.environ["EMBEDDING_DIM"] = "64"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
@@ -91,7 +97,7 @@ def db_session(migrated_db: str) -> Iterator[Session]:
     from rag.db.session import get_sessionmaker
 
     with get_sessionmaker()() as session:
-        session.execute(text("TRUNCATE users CASCADE"))
+        session.execute(text("TRUNCATE users, documents, ingestion_runs, stage_timings CASCADE"))
         session.commit()
         seed_users(session, TEST_PASSWORD)
         yield session

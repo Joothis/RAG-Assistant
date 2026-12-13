@@ -5,32 +5,70 @@ description = "Enterprise RAG assistant with RBAC, guardrails and automated eval
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic==1.20.1",
+    "docling==2.158.0",
+    "duckdb==2.0.1",
     "fastapi==0.168.0",
+    "fastembed==0.9.1",
+    "httpx==0.29.0",
+    "langgraph==1.3.3",
+    "openpyxl==3.1.5",
     "psycopg[binary]==3.3.10",
     "pwdlib[argon2]==0.4.2",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pyjwt==2.15.1",
     "python-multipart==0.0.34",
+    "pyyaml==6.0.4",
+    "qdrant-client==1.20.1",
     "sqlalchemy==2.1.10",
+    "sqlglot==30.40.0",
     "structlog==26.1.0",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
     "uvicorn[standard]==0.56.0",
 ]
 
 [project.scripts]
 rag-seed = "rag.cli.seed:main"
+rag-ingest = "rag.cli.ingest:main"
 
 [build-system]
 requires = ["uv_build>=0.10.12,<0.11.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+corpus = [
+    "pillow==13.0.0",
+    "reportlab==5.1.3",
+]
+demo = [
+    "playwright==1.66.0",
+]
 dev = [
     "httpx2==2.18.1",
     "mypy==2.4.1",
     "pytest==9.2.0",
     "ruff==0.17.7",
+    "types-openpyxl==3.1.5.20261204",
+    "types-pyyaml==6.0.12.20261206",
 ]
+eval = [
+    "openai==3.68.0",
+    "ragas==0.4.4",
+]
+
+[tool.uv]
+default-groups = ["dev", "corpus", "eval", "demo"]
+
+# CPU-only PyTorch wheels (Docling depends on torch); avoids multi-GB CUDA downloads.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
 [tool.ruff]
 line-length = 100
@@ -42,7 +80,8 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "N", "PT"]
 ignore = []
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+# PT018: compound asserts are fine in tests. S608: tests build SQL over local temp files.
+"tests/**" = ["S101", "S105", "S106", "PT018", "S608"]
 "alembic/**" = ["N999"]
 
 [tool.mypy]
@@ -61,4 +100,5 @@ addopts = "-ra --strict-markers"
 markers = [
     "integration: needs a running PostgreSQL (see TEST_DATABASE_URL)",
     "security: security regression suite",
+    "docling: runs real Docling models (slow on first run)",
 ]
