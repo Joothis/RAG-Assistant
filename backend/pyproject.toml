@@ -50,7 +50,7 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.7",
     "types-openpyxl==3.1.5.20261204",
-    "types-pyyaml==6.0.12.20261206",
+    "types-pyyaml==6.0.12.20261216",
 ]
 eval = [
     "openai==3.68.0",
